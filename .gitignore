@@ -1,0 +1,10 @@
+# Don't push the heavy library folders
+node_modules/
+
+# Don't push your local database (it will stay on your PC)
+*.db
+*.sqlite
+
+# Don't push hidden system files
+.DS_Store
+.env

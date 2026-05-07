@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nairobi Street Catalog — 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg: #0f0f0f; --card: #1a1a1a; --accent: #ff3e3e; --text: #ffffff; }
+        body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; margin: 0; }
+        
+        header { padding: 40px 5%; display: flex; justify-content: space-between; align-items: center; }
+        h1 { font-weight: 900; letter-spacing: -1px; margin: 0; font-size: 2rem; }
+        .btn-add { background: var(--accent); color: white; border: none; padding: 12px 24px; font-weight: bold; border-radius: 8px; cursor: pointer; }
+
+        .catalog-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+            gap: 25px; 
+            padding: 0 5% 50px; 
+        }
+
+        .ma3-card { 
+            background: var(--card); 
+            border-radius: 12px; 
+            overflow: hidden; 
+            transition: transform 0.3s ease;
+        }
+        .ma3-card:hover { transform: translateY(-10px); }
+        .ma3-img { width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #222; }
+        .ma3-body { padding: 20px; }
+        .ma3-route { color: var(--accent); font-weight: bold; font-size: 0.8rem; text-transform: uppercase; }
+        .ma3-name { font-size: 1.5rem; margin: 5px 0; }
+        .ma3-tag { color: #888; font-size: 0.9rem; }
+
+        /* Simple Modal */
+        #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); padding: 20px; z-index: 100; }
+        .modal-content { background: var(--card); max-width: 500px; margin: 50px auto; padding: 30px; border-radius: 12px; }
+        input, textarea { width: 100%; background: #222; border: 1px solid #333; color: white; padding: 12px; margin: 10px 0; border-radius: 6px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>STREET CATALOG<span style="color:var(--accent)">.</span></h1>
+    <button class="btn-add" onclick="showModal(true)">+ POST A MA3</button>
+</header>
+
+<div class="catalog-grid" id="catalog"></div>
+
+<div id="modal">
+    <div class="modal-content">
+        <h2>Submit to the Streets</h2>
+        <input id="name" placeholder="Ma3 Name">
+        <input id="route" placeholder="Route (e.g. 111, 102)">
+        <input id="tag" placeholder="Tagline (e.g. Bass King)">
+        <input id="img" placeholder="Photo URL">
+        <textarea id="desc" placeholder="Description"></textarea>
+        <button class="btn-add" style="width:100%" onclick="submit()">SUBMIT FOR REVIEW</button>
+        <button onclick="showModal(false)" style="background:none; border:none; color:#888; margin-top:10px; cursor:pointer;">Close</button>
+    </div>
+</div>
+
+<script>
+    const API = 'http://localhost:3000/api';
+
+    async function load() {
+        const res = await fetch(`${API}/gallery`);
+        const data = await res.json();
+        document.getElementById('catalog').innerHTML = data.map(m => `
+            <div class="ma3-card">
+                <img class="ma3-img" src="${m.image_url || 'https://via.placeholder.com/400x225?text=No+Photo'}" alt="${m.name}">
+                <div class="ma3-body">
+                    <div class="ma3-route">Route ${m.route_code}</div>
+                    <div class="ma3-name">${m.name}</div>
+                    <div class="ma3-tag">${m.tagline || ''}</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    async function submit() {
+        const body = {
+            name: document.getElementById('name').value,
+            route: document.getElementById('route').value,
+            tagline: document.getElementById('tag').value,
+            image_url: document.getElementById('img').value,
+            description: document.getElementById('desc').value
+        };
+        await fetch(`${API}/submit`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(body)
+        });
+        showModal(false);
+        load();
+    }
+
+    function showModal(show) { document.getElementById('modal').style.display = show ? 'block' : 'none'; }
+    load();
+</script>
+</body>
+</html>
